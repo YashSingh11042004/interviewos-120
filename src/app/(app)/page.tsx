@@ -8,6 +8,13 @@ import { currentDay } from "@/lib/engine/scheduler";
 import { dueItems, mastery } from "@/lib/engine/spaced-repetition";
 import { todayISO, useAppState } from "@/lib/store";
 import { dayTitle } from "@/lib/actions";
+import { useLocal } from "@/lib/useLocal";
+import { DSA_TOTAL } from "@/lib/dsa/problems";
+
+const E_DSA: Record<string, { solved?: boolean }> = {};
+const E_MOCK: { score: number }[] = [];
+const E_JOBS: { status?: string }[] = [];
+const E_MS: Record<string, boolean> = {};
 
 const last7 = () =>
   Array.from({ length: 7 }, (_, i) => {
@@ -18,6 +25,10 @@ const last7 = () =>
 
 export default function Overview() {
   const s = useAppState();
+  const [dsa] = useLocal("dsa-revisions", E_DSA);
+  const [mocks] = useLocal("mock-interviews", E_MOCK);
+  const [jobs] = useLocal("jobs", E_JOBS);
+  const [ms] = useLocal("project-milestones", E_MS);
   const cur = currentDay(s.progress, CURRICULUM.length);
   const done = Object.values(s.progress).filter((p) => p.completed).length;
   const minutes = s.sessions.reduce((a, b) => a + b.minutes, 0);
@@ -27,9 +38,9 @@ export default function Overview() {
   const due = dueItems(items, todayISO());
   const attempted = items.filter((i) => i.attempts > 0);
   const r = readiness({
-    daysCompleted: done, dsaSolved: 0, dsaTarget: 120,
+    daysCompleted: done, dsaSolved: Object.values(dsa).filter((x) => x?.solved).length, dsaTarget: DSA_TOTAL,
     avgMastery: attempted.length ? attempted.reduce((a, i) => a + mastery(i), 0) / attempted.length : 0,
-    mockScores: [], projectsMilestonesDone: 0, projectsMilestonesTotal: 1, applications: 0, interviews: 0,
+    mockScores: Array.isArray(mocks) ? mocks.map((m) => m.score) : [], projectsMilestonesDone: Object.values(ms).filter(Boolean).length, projectsMilestonesTotal: 36, applications: Array.isArray(jobs) ? jobs.length : 0, interviews: 0,
   });
   const phase = PHASES.find((p) => cur >= p.days[0] && cur <= p.days[1]);
 
@@ -68,7 +79,6 @@ export default function Overview() {
           </ul>
         </Card>
       </div>
-      <p className="text-xs text-muted">DSA, mock interviews, projects and job tracking feed readiness once those modules ship; until then those components show 0%.</p>
-    </div>
+          </div>
   );
 }

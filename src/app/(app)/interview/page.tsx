@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Btn, Card, H, Stat } from "@/components/ui";
+import CodeEditor, { type EditorHandle } from "@/components/CodeEditor";
 import { useLocal } from "@/lib/useLocal";
 import { todayISO } from "@/lib/store";
 import {
@@ -28,7 +29,7 @@ export default function InterviewPage() {
   const [running, setRunning] = useState(false);
   const [pickCount, setPickCount] = useState(0);
   const [showOutline, setShowOutline] = useState(false);
-  const textRef = useRef<HTMLTextAreaElement>(null);
+  const textRef = useRef<EditorHandle>(null);
 
   const pool = useMemo(() => questionsFor(category, difficulty), [category, difficulty]);
 
@@ -149,15 +150,13 @@ export default function InterviewPage() {
           <p className="text-[15px] font-medium">{question.prompt}</p>
 
           <label htmlFor="answer" className="mt-3 block text-xs text-muted">Your answer (code, pseudo-code or prose)</label>
-          <textarea
+          <CodeEditor
             id="answer"
-            ref={textRef}
+            editorRef={textRef}
             value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
+            onChange={setAnswer}
             readOnly={locked}
-            spellCheck={false}
-            rows={12}
-            className="mt-1 w-full resize-y rounded-md border border-line bg-panel2 p-3 font-mono text-[13px] leading-relaxed text-fg outline-none focus:border-accent"
+            height={288}
             placeholder="Think aloud: approach, complexity, edge cases, trade-offs..."
           />
           <div className="mt-1 text-xs text-muted">

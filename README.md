@@ -14,13 +14,25 @@ All 21 sidebar modules are implemented and local-first (browser localStorage, no
 - Video Library (add-your-own YouTube links; none prefilled because IDs can't be verified offline), Notes, topic hubs.
 - Export / Print (window.print) for mission, week, roadmap, DSA sheet, resume checklist; Settings (JSON export/import/reset).
 
-## Not done (honest gaps)
-- Supabase auth/sync: schema + RLS in supabase/migrations is written but NOT wired or tested; there is no sign-in. Data is per-browser.
-- Monaco editor (plain textarea used), shadcn/ui, keyboard shortcuts, notifications/reminders.
-- Curated verified video list; docs/LeetCode links written from memory and not link-checked.
-- Not browser/manual tested beyond lint, types, 34 unit tests and a production build.
+## Also added
+Monaco editor (interview + DSA), keyboard shortcuts (g then o/t/r/d/i/j/v/a, ? for help), opt-in browser reminders, optional Supabase sign-in + manual cloud sync (off unless env vars are set; see .env.example), docs link checker (scripts/check-links.mjs). 4 dead doc links were found and fixed.
+
+## Still not done / unverified
+- Supabase sync has not been tested against a live project; there is no automatic sync, only manual push/pull.
+- LeetCode slugs/numbers in the DSA bank are from memory and not verified. Check them before relying on them.
+- Video Library ships empty: video IDs cannot be verified offline, so add your own.
+- shadcn/ui not used; not browser/manually tested beyond lint, types, unit tests and a production build.
 
 ## Run
 ```
 npm run dev | npm test | npm run build
 ```
+
+## Optional: Supabase cloud sync (free tier)
+The app works fully without this. To enable manual push/pull sync:
+1. Create a free Supabase project; run `supabase/migrations/0001_init.sql` and `0002_user_state.sql` in the SQL editor.
+2. Copy `.env.example` to `.env.local` and fill `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. In Auth settings add your site URL (e.g. http://localhost:3000/settings) as a redirect URL.
+4. Sign in at `/login`, then use Settings > Cloud sync: "Push local data to cloud" or "Pull from cloud". You pick the direction; there is no automatic merge.
+
+Shortcuts: `g` then o/t/r/d/i/j/v/a to navigate, `?` for help. Reminders (Settings) only run while the app is open.

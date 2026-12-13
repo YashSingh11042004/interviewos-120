@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { Card, H, Stat, Btn } from "@/components/ui";
+import CodeEditor from "@/components/CodeEditor";
 import { useLocal } from "@/lib/useLocal";
 import { todayISO } from "@/lib/store";
 import { newItem, review, mastery, type RevisionItem } from "@/lib/engine/spaced-repetition";
@@ -173,7 +174,7 @@ export default function DsaPage() {
             <label className="block text-xs text-muted" htmlFor="notes">Notes (pattern, insight, mistakes)</label>
             <textarea id="notes" className={clsx(field, "h-20 w-full")} value={o.notes} onChange={(e) => setOwnField("notes", e.target.value)} />
             <label className="block text-xs text-muted" htmlFor="sol">Your solution</label>
-            <textarea id="sol" spellCheck={false} className={clsx(field, "h-48 w-full font-mono text-xs")} value={o.solution} onChange={(e) => setOwnField("solution", e.target.value)} />
+            <CodeEditor id="sol" value={o.solution} onChange={(v) => setOwnField("solution", v)} height={192} defaultLanguage="python" />
             <div className="text-xs text-muted">Saved automatically in this browser. Code is never executed.</div>
           </Card>
 

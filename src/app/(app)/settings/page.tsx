@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { Btn, Card, H } from "@/components/ui";
+import { RemindersCard } from "@/components/RemindersCard";
+import { CloudSyncCard } from "@/components/CloudSyncCard";
 import { todayISO, update } from "@/lib/store";
 import { useAppState } from "@/lib/store";
 
@@ -66,9 +68,11 @@ export default function Settings() {
         </div>
         {msg && <p role="status" className="mt-2 text-xs text-muted">{msg}</p>}
       </Card>
+      <RemindersCard />
+      <CloudSyncCard />
       <Card>
         <H>Privacy</H>
-        <p className="text-sm text-muted">All data is stored in this browser&apos;s localStorage. Nothing is sent to any server, and there are no accounts, analytics or API keys. Clearing browser data or switching browsers loses it, so export backups regularly.</p>
+        <p className="text-sm text-muted">All data is stored in this browser&apos;s localStorage. Nothing is sent to any server unless you configure and use optional Cloud sync; there are no analytics. Clearing browser data or switching browsers loses it, so export backups regularly.</p>
       </Card>
       <Card className="border-bad/40">
         <H>Danger zone</H>

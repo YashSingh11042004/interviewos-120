@@ -51,6 +51,21 @@ export default function Overview() {
         <p className="text-sm text-muted">{phase ? `Phase ${phase.id}: ${phase.name}` : ""} · {dayTitle(cur)}</p>
         <Link href="/today" className="mt-3 inline-block rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-black">Open today&apos;s mission</Link>
       </header>
+      <Card>
+        <H>Phase progress</H>
+        <div className="grid gap-2 md:grid-cols-3">
+          {PHASES.map((p) => {
+            const total = p.days[1] - p.days[0] + 1;
+            const n = Object.values(s.progress).filter((x) => x.completed && x.day >= p.days[0] && x.day <= p.days[1]).length;
+            return (
+              <div key={p.id} className="text-xs">
+                <div className="mb-1 flex justify-between text-muted"><span>{p.id}. {p.name}</span><span className="font-mono">{n}/{total}</span></div>
+                <progress className="h-1.5 w-full accent-[#7c9cff]" value={n} max={total} aria-label={`Phase ${p.id} progress`} />
+              </div>
+            );
+          })}
+        </div>
+      </Card>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Days completed" value={done} sub={`${120 - done} remaining`} />
         <Stat label="Study time" value={`${(minutes / 60).toFixed(1)}h`} sub="tracked, not estimated" />

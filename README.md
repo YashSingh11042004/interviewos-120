@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InterviewOS 120
 
-## Getting Started
+120-day AI Engineer / GenAI / Software Engineer interview prep app (Next.js App Router, TypeScript strict, Tailwind, Recharts, Motion).
 
-First, run the development server:
+**Cost: free only.** No paid APIs or keys are used. Data is stored in browser localStorage; `supabase/migrations/0001_init.sql` (free tier) is provided with RLS for a later sync stage.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Built (Stage 1–3, partial 4)
+- All 120 days: objectives, lesson, 4 blocks, coding task, interview questions, real-world exercise, revision, completion criteria, fallback (official docs links only).
+- Today's Mission: block timers, mark done/defer, notes, complete-day (unlocks next, defers unfinished work, schedules revision).
+- Scheduler (4h cap, carry-over without backlog), spaced repetition (1/3/7/14/30, weak items repeat), evidence-based readiness. Unit tested.
+- Roadmap, Revision Center, Overview dashboard.
+
+## Not built yet (marked "soon" in nav)
+DSA problem bank, verified video library (no video links until verified), projects, interview simulator, job tracker, company research, resume studio, analytics, PDF export, Supabase auth/sync.
+
+## Known caveat
+Docs URLs in the curriculum were written from memory and not click-verified; a link checker is a TODO.
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+npm run dev | npm test | npm run build
+```

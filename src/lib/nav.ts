@@ -1,0 +1,23 @@
+export interface NavItem { href: string; label: string; built: boolean; key?: string }
+export const NAV: NavItem[] = [
+  { href: "/", label: "Overview", built: true, key: "g o" },
+  { href: "/today", label: "Today's Mission", built: true, key: "g t" },
+  { href: "/roadmap", label: "120-Day Roadmap", built: true, key: "g r" },
+  { href: "/dsa", label: "DSA", built: false },
+  { href: "/python", label: "Python", built: false },
+  { href: "/sql", label: "SQL", built: false },
+  { href: "/backend", label: "Backend Engineering", built: false },
+  { href: "/ai", label: "AI Engineering", built: false },
+  { href: "/agentic", label: "Agentic AI", built: false },
+  { href: "/videos", label: "Video Library", built: false },
+  { href: "/projects", label: "Projects", built: false },
+  { href: "/system-design", label: "System Design", built: false },
+  { href: "/interview", label: "Interview Simulator", built: false },
+  { href: "/revision", label: "Revision Center", built: true },
+  { href: "/jobs", label: "Job Tracker", built: false },
+  { href: "/companies", label: "Company Research", built: false },
+  { href: "/resume", label: "Resume Studio", built: false },
+  { href: "/notes", label: "Notes", built: false },
+  { href: "/analytics", label: "Analytics", built: false },
+  { href: "/settings", label: "Settings", built: false },
+];

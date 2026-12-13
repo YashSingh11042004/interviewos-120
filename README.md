@@ -4,18 +4,23 @@
 
 **Cost: free only.** No paid APIs or keys are used. Data is stored in browser localStorage; `supabase/migrations/0001_init.sql` (free tier) is provided with RLS for a later sync stage.
 
-## Built (Stage 1–3, partial 4)
-- All 120 days: objectives, lesson, 4 blocks, coding task, interview questions, real-world exercise, revision, completion criteria, fallback (official docs links only).
-- Today's Mission: block timers, mark done/defer, notes, complete-day (unlocks next, defers unfinished work, schedules revision).
-- Scheduler (4h cap, carry-over without backlog), spaced repetition (1/3/7/14/30, weak items repeat), evidence-based readiness. Unit tested.
-- Roadmap, Revision Center, Overview dashboard.
+## Built
+All 21 sidebar modules are implemented and local-first (browser localStorage, no accounts, no paid services):
+- 120-day curriculum + Today's Mission (timers, defer/carry-over, notes, complete-day), scheduler, Roadmap.
+- DSA: 140 problems, progressive hints, locked solution, attempt logging into spaced repetition.
+- Revision Center (1/3/7/14/30, weak items repeat), Overview + Analytics from real data, evidence-based readiness.
+- Interview Simulator: 90 questions / 15 categories, timer, rubric with anti-inflation caps (deterministic, no LLM).
+- Job Tracker, Company Research, Resume Studio (ATS checker, templates), Projects (36 milestones), System Design docs.
+- Video Library (add-your-own YouTube links; none prefilled because IDs can't be verified offline), Notes, topic hubs.
+- Export / Print (window.print) for mission, week, roadmap, DSA sheet, resume checklist; Settings (JSON export/import/reset).
 
-## Not built yet (marked "soon" in nav)
-DSA problem bank, verified video library (no video links until verified), projects, interview simulator, job tracker, company research, resume studio, analytics, PDF export, Supabase auth/sync.
+## Not done (honest gaps)
+- Supabase auth/sync: schema + RLS in supabase/migrations is written but NOT wired or tested; there is no sign-in. Data is per-browser.
+- Monaco editor (plain textarea used), shadcn/ui, keyboard shortcuts, notifications/reminders.
+- Curated verified video list; docs/LeetCode links written from memory and not link-checked.
+- Not browser/manual tested beyond lint, types, 34 unit tests and a production build.
 
-## Known caveat
-Docs URLs in the curriculum were written from memory and not click-verified; a link checker is a TODO.
-
+## Run
 ```
 npm run dev | npm test | npm run build
 ```

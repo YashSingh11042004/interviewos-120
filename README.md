@@ -24,6 +24,21 @@ It plans your day around a strict 4-hour budget, adapts when a hard problem runs
 | **Analytics** | Study hours, consistency, phase progress, mock trend, weak topics, evidence-based readiness score |
 | **Extras** | Keyboard shortcuts, opt-in reminders, print/PDF export, JSON backup, optional Supabase sync |
 
+## Hiring portal (`/portal`)
+
+A multi-role hiring workspace that sits next to the prep app. It needs real accounts, so it runs on Supabase (Postgres + Auth + row-level security).
+
+| Role | What they do |
+| --- | --- |
+| **Candidate** | Build a profile, opt in to discovery (consent), browse verified open roles and apply, track stages and interviews, withdraw, complete onboarding forms |
+| **Recruiter (HR)** | Register a company or join with an invite code, post roles, browse the talent pool and nominate candidates, run the pipeline (submitted → screening → interview → selected → joined), schedule interviews with feedback, manage onboarding templates and review onboarding items |
+| **Company owner** | Everything a recruiter does, plus approve and pay referral bonuses (pending → payable → approved → paid) |
+| **Platform admin** | Verify or reject companies before their roles go live |
+
+Key rules are enforced in Postgres, not only in the UI: candidates see only verified, open roles; discovery is opt-in; stage transitions go through `move_submission`; selecting a candidate creates an onboarding checklist and, for nominated candidates, a pending referral bonus; a candidate cannot join until onboarding is complete. The full contract is in [`docs/hiring-platform.md`](docs/hiring-platform.md).
+
+Setup: create a free Supabase project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`), and apply `supabase/migrations/` in order (SQL editor or `supabase db push`). Without these variables the portal shows a setup notice and the prep app works as before. To make a platform admin, set `profiles.role = 'admin'` for that user in SQL; the app never allows self-assignment.
+
 ## Architecture
 
 ```mermaid
@@ -31,13 +46,15 @@ flowchart LR
   UI[Next.js App Router UI] --> S[(localStorage)]
   UI --> E[TS engine: scheduler / SRS / readiness]
   UI -. optional .-> SB[(Supabase Postgres + RLS)]
+  PORTAL[/portal hiring UI/] -- supabase-js + RPC --> SB
   API[FastAPI service] --> PE[Python engine port]
   E <-. same rules, tested in both .-> PE
 ```
 
-- **Web (TypeScript):** Next.js 16 App Router, strict TS, Tailwind v4, Recharts, Motion, Monaco. Local-first: everything works offline with no account.
+- **Web (TypeScript):** Next.js 16 App Router, strict TS, Tailwind v4, Recharts, Motion, Monaco. The prep app is local-first: everything works offline with no account.
+- **Hiring portal:** `src/app/portal/` pages, `src/lib/hiring/` (types, pure domain rules, zod schemas, typed API layer, session provider). Business rules live in SQL (`supabase/migrations/0003`–`0005`) and are mirrored in `domain.ts` for instant UI feedback.
 - **API (Python):** `api/` is a FastAPI port of the scheduling, spaced-repetition and readiness engine, with pydantic validation and pytest. It lets other tools (bots, scripts, notebooks) reuse the same logic.
-- **Cloud (optional):** `supabase/migrations/` defines tables with row-level security; sync is manual push/pull and only active when env vars are set.
+- **Database tests:** `supabase/tests/` runs every migration on a real Postgres and asserts RLS, column grants and RPC behavior for each role (`npm run test:db`).
 
 ## Run it
 
@@ -45,7 +62,8 @@ flowchart LR
 # web app
 npm install
 npm run dev            # http://localhost:3000
-npm test               # 34 unit tests
+npm test               # unit tests (curriculum, engine, interview, videos, hiring rules)
+npm run test:db       # RLS and RPC tests; needs TEST_DATABASE_URL (see below)
 npm run build
 
 # python engine API
@@ -55,7 +73,14 @@ python -m pytest api -q
 uvicorn api.main:app --reload                              # docs at http://localhost:8000/docs
 ```
 
-Optional cloud sync: copy `.env.example` to `.env.local`, add your free Supabase project URL and anon key, then run the SQL in `supabase/migrations/`.
+Optional cloud sync and the hiring portal: copy `.env.example` to `.env.local`, add your free Supabase project URL and anon key, then apply the SQL in `supabase/migrations/` in order.
+
+Database tests against a throwaway Postgres (Docker):
+
+```bash
+docker run -d --name ios-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:16-alpine
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:55432/postgres npm run test:db
+```
 
 ## Keyboard shortcuts
 
@@ -72,16 +97,20 @@ Optional cloud sync: copy `.env.example` to `.env.local`, add your free Supabase
 
 - LeetCode slugs and numbers were written from memory and are not verified; docs links were checked (4 dead links fixed) with `scripts/check-links.mjs`.
 - Video Library ships empty (paste your own YouTube links).
-- Supabase sync has not been tested against a live project and is manual, not automatic.
-- Tested via lint, type checks, unit tests and a production build, not by a full manual browser pass.
+- Prep-app Supabase sync is manual push/pull of the whole local state (no merge). It has not been tested against a live project.
+- Hiring portal: resumes and onboarding documents are links you paste (for example a Drive or LinkedIn URL); there is no file upload yet. Recruiters can only nominate candidates who opted in. Referral bonuses are tracked, not paid: the owner records the payment reference after paying outside the app. Email notifications are not sent; notifications appear in the portal.
+- Database tests cover SQL rules; the portal UI is verified by type checks, lint, unit tests and a production build, not a live end-to-end browser run.
 
 ## Project layout
 
 ```
-src/app/(app)/     pages (today, roadmap, dsa, interview, jobs, ...)
+src/app/(app)/     prep-app pages (today, roadmap, dsa, interview, jobs, ...)
+src/app/portal/    hiring portal pages (candidate, hr, admin, onboarding)
 src/lib/curriculum 120 days across 6 phase files
 src/lib/engine     scheduler, spaced repetition, readiness (+ tests)
+src/lib/hiring     portal types, pure rules, zod schemas, API layer, session
 api/               FastAPI engine service (+ pytest)
-supabase/          SQL migrations with RLS
-scripts/           link checker
+supabase/          SQL migrations with RLS, RLS/RPC tests
+docs/              design notes (hiring platform contract, review notes)
+scripts/           link checker, database test runner
 ```

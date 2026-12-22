@@ -11,7 +11,7 @@ import {
   Target,
 } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { Card, H } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { FocusTimer } from "@/components/FocusTimer";
 import { CURRICULUM, PHASES } from "@/lib/curriculum";
 import { readiness } from "@/lib/engine/readiness";
@@ -43,9 +43,6 @@ export default function Overview() {
   const cur = currentDay(s.progress, CURRICULUM.length);
   const done = Object.values(s.progress).filter((p) => p.completed).length;
   const minutes = s.sessions.reduce((a, b) => a + b.minutes, 0);
-  const todayMinutes = s.sessions
-    .filter((session) => session.date === todayISO())
-    .reduce((a, session) => a + session.minutes, 0);
   const week = last7().map((date) => ({
     date: date.slice(5),
     hours: +(s.sessions.filter((x) => x.date === date).reduce((a, b) => a + b.minutes, 0) / 60).toFixed(1),

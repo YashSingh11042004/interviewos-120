@@ -119,14 +119,18 @@ export const applicationSchema = z.object({
 const EMAIL = z.string().trim().email("Enter a valid email");
 export const registerSchema = z
   .object({
-    role: z.enum(["candidate", "hr"]),
+    role: z.enum(["candidate", "hr", "freelance", "client"]),
     full_name: z.string().trim().min(2, "Enter your name").max(80),
     email: EMAIL,
     password: z.string().min(8, "Password needs at least 8 characters").max(72),
     company_name: z.string().trim().max(120),
     invite_code: z.string().trim().toLowerCase().max(16),
+    client_type: z.enum(["individual", "business"]).default("individual"),
   })
   .superRefine((v, ctx) => {
+    if (v.role === "client" && v.client_type === "business" && v.company_name.length < 2) {
+      ctx.addIssue({ code: "custom", path: ["company_name"], message: "Enter your company name" });
+    }
     if (v.role !== "hr") return;
     if (!v.invite_code && v.company_name.length < 2) {
       ctx.addIssue({ code: "custom", path: ["company_name"], message: "Enter your company name, or an invite code from a teammate" });

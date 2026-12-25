@@ -122,8 +122,9 @@ export async function signUp(input: RegisterInput) {
       data: {
         role: input.role,
         full_name: input.full_name.trim(),
-        company_name: input.role === "hr" ? input.company_name.trim() : "",
+        company_name: input.role === "hr" || (input.role === "client" && input.client_type === "business") ? input.company_name.trim() : "",
         invite_code: input.role === "hr" ? input.invite_code.trim().toLowerCase() : "",
+        client_type: input.role === "client" ? input.client_type : "individual",
       },
     },
   });

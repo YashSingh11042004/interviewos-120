@@ -8,7 +8,7 @@ import { listNotifications } from "@/lib/hiring/api";
 import { usePortalSession } from "@/lib/hiring/session";
 import type { Role } from "@/lib/hiring/types";
 
-const ROLE_LABEL: Record<Role, string> = { candidate: "Candidate", hr: "Recruiter", admin: "Admin" };
+const ROLE_LABEL: Record<Role, string> = { candidate: "Candidate", hr: "Recruiter", freelance: "Freelance recruiter", client: "Client", admin: "Admin" };
 
 /** Shown when NEXT_PUBLIC_SUPABASE_* are missing. The personal prep app keeps working without it. */
 export function PortalNotConfigured() {

@@ -39,6 +39,22 @@ Key rules are enforced in Postgres, not only in the UI: candidates see only veri
 
 Setup: create a free Supabase project, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`), and apply `supabase/migrations/` in order (SQL editor or `supabase db push`). Without these variables the portal shows a setup notice and the prep app works as before. To make a platform admin, set `profiles.role = 'admin'` for that user in SQL; the app never allows self-assignment.
 
+## Marketplace (`/portal`)
+
+Two marketplace workflows share the same portal, database and access rules. The full contract is in
+[`docs/marketplace.md`](docs/marketplace.md).
+
+- **Freelance recruiters.** Independent recruiters keep a private talent pool. Candidates consent through a one-time
+  link (no account needed), recruiters submit consenting candidates to published company requirements, and bonuses
+  move from pending to eligible (after joining or a retention period) to approved and paid. Payments are recorded by
+  reference; the app does not move money.
+- **Client project bidding.** Clients publish projects, companies submit one proposal each (with revisions), clients
+  compare proposals with server-side paging, shortlist, request meetings, award one company, approve milestones and
+  both sides review each other after completion.
+- **Administration.** Recruiter and company verification, live metrics, disputes, review moderation and an audit log.
+
+Apply migrations `0006`–`0009` after the earlier ones. Storage uses one private bucket, `marketplace-private`.
+
 ## Architecture
 
 ```mermaid

@@ -1,6 +1,6 @@
 // Row and enum types for the hiring portal. Mirrors docs/hiring-platform.md (snake_case = DB columns).
 
-export const ROLES = ["candidate", "hr", "admin"] as const;
+export const ROLES = ["candidate", "hr", "freelance", "client", "admin"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const MEMBER_ROLES = ["owner", "recruiter"] as const;

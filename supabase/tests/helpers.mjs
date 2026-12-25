@@ -175,3 +175,134 @@ export async function expectError(promise, text) {
   }
   throw new Error(`expected error containing "${text}", but the statement succeeded`);
 }
+
+// ---------- marketplace helpers ----------
+
+// Runs one statement as the anonymous role (no JWT). Used for the token-based consent responder.
+export async function asAnon(client, sql, params = []) {
+  await client.query('begin');
+  try {
+    await client.query('set local role anon');
+    const res = await client.query(sql, params);
+    await client.query('commit');
+    return res;
+  } catch (err) {
+    await client.query('rollback');
+    throw err;
+  }
+}
+
+// Verified freelance recruiter (admin verifies them, as in production).
+export async function createFreelance(client, adminId, { fullName, verified = true } = {}) {
+  const uid = await createUser(client, { role: 'freelance', fullName: fullName ?? 'Freelance Recruiter' });
+  if (verified) {
+    await asUser(client, adminId, 'select admin_set_recruiter_verification($1, $2)', [uid, 'verified'], { commit: true });
+  }
+  return uid;
+}
+
+export async function createClientUser(client, { fullName = 'Client Person', clientType = 'individual', companyName } = {}) {
+  return createUser(client, {
+    role: 'client',
+    fullName,
+    meta: { client_type: clientType, ...(companyName ? { company_name: companyName } : {}) },
+  });
+}
+
+// Recruiter's private candidate record. Returns its id.
+export async function createRecruiterCandidate(client, recruiterUid, { email, fullName = 'Asha Candidate', skills = ['node'], phone = '+91 98765 43210' } = {}) {
+  const { rows } = await asUser(
+    client,
+    recruiterUid,
+    `insert into recruiter_candidates (recruiter_id, full_name, email, phone, headline, skills, years_experience,
+       role_category, specialization, expected_ctc_lpa, notice_period_days, availability)
+     values ($1, $2, $3, $4, 'Backend engineer', $5, 4, 'technical', 'Backend', 24, 30, 'notice_period') returning id`,
+    [recruiterUid, fullName, email ?? `${randomUUID()}@cand.test`, phone, skills],
+    { commit: true },
+  );
+  return rows[0].id;
+}
+
+// Recruiter requests consent; the candidate answers with the token and no account (anon role).
+export async function grantConsent(client, recruiterUid, rcId) {
+  const { rows } = await asUser(client, recruiterUid, 'select request_candidate_consent($1) as token', [rcId], { commit: true });
+  const token = rows[0].token;
+  const res = await asAnon(client, 'select respond_candidate_consent($1, true) as status', [token]);
+  return { token, status: res.rows[0].status };
+}
+
+// Published requirement at a verified company.
+export async function publishRequirement(client, ownerUid, companyId, overrides = {}) {
+  const r = {
+    title: 'Senior Backend Engineer',
+    description: 'Own the payments services.',
+    required_skills: ['node', 'postgres'],
+    bonus_type: 'percentage',
+    bonus_percent: 8,
+    bonus_fixed_inr: null,
+    bonus_retention_days: 0,
+    bonus_eligibility: 'Recruiter is paid after the candidate joins.',
+    payment_terms: 'Paid within 30 days of confirmed joining.',
+    deadline: new Date(Date.now() + 14 * 86400000).toISOString(),
+    ...overrides,
+  };
+  const { rows } = await asUser(
+    client,
+    ownerUid,
+    `insert into hiring_requirements (company_id, created_by, title, description, required_skills, bonus_type,
+       bonus_fixed_inr, bonus_percent, bonus_eligibility, bonus_retention_days, payment_terms, deadline, work_mode, employment_type)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'remote', 'full_time') returning id`,
+    [companyId, ownerUid, r.title, r.description, r.required_skills, r.bonus_type, r.bonus_fixed_inr, r.bonus_percent,
+     r.bonus_eligibility, r.bonus_retention_days, r.payment_terms, r.deadline],
+    { commit: true },
+  );
+  await asUser(client, ownerUid, 'select set_requirement_status($1, $2)', [rows[0].id, 'published'], { commit: true });
+  return rows[0].id;
+}
+
+// Client project, published with a future deadline. Returns the id.
+export async function publishProject(client, clientUid, overrides = {}) {
+  const p = {
+    title: 'Payments dashboard',
+    overview: 'Build a reporting dashboard for merchant payments.',
+    category: 'web_app',
+    budget_min: 300000,
+    budget_max: 900000,
+    currency: 'INR',
+    duration_weeks: 16,
+    work_mode: 'remote',
+    proposal_deadline: new Date(Date.now() + 7 * 86400000).toISOString(),
+    visibility: 'public',
+    ...overrides,
+  };
+  const { rows } = await asUser(client, clientUid, 'select save_project(null, $1::jsonb) as id', [JSON.stringify(p)], { commit: true });
+  const id = rows[0].id;
+  await asUser(client, clientUid, 'select project_transition($1, $2)', [id, 'publish'], { commit: true });
+  return id;
+}
+
+export const proposalPayload = (over = {}) => ({
+  price: 500000,
+  currency: 'INR',
+  timeline_weeks: 14,
+  understanding: 'We understand the reporting needs.',
+  solution: 'A React dashboard on a Postgres read model.',
+  scope: 'Dashboard, exports, role-based access.',
+  deliverables: 'Dashboard, API docs, handover.',
+  relevant_experience: 'Built payments dashboards for two fintechs.',
+  team_composition: [{ role: 'Engineer', count: 3 }],
+  milestones: [],
+  ...over,
+});
+
+// Company member saves / submits a proposal. Returns the proposal id.
+export async function submitProposal(client, memberUid, projectId, payload = proposalPayload(), submit = true) {
+  const { rows } = await asUser(
+    client,
+    memberUid,
+    'select save_proposal($1, $2::jsonb, $3) as id',
+    [projectId, JSON.stringify(payload), submit],
+    { commit: true },
+  );
+  return rows[0].id;
+}

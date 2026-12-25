@@ -88,6 +88,7 @@ function Register() {
   const s = usePortalSession();
   const router = useRouter();
   const [role, setRole] = useState<RegisterInput["role"]>("candidate");
+  const [clientType, setClientType] = useState<"individual" | "business">("individual");
   const [mode, setMode] = useState<RecruiterMode>("new");
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -139,7 +140,8 @@ function Register() {
       full_name: values.full_name,
       email: values.email,
       password: values.password,
-      company_name: role === "hr" && mode === "new" ? values.company_name : "",
+      company_name: (role === "hr" && mode === "new") || (role === "client" && clientType === "business") ? values.company_name : "",
+      client_type: clientType,
       invite_code: role === "hr" && mode === "invite" ? values.invite_code : "",
     };
     const parsed = registerSchema.safeParse(input);
@@ -182,13 +184,53 @@ function Register() {
             <Choice
               name="role"
               checked={role === "hr"}
-              title="Recruiter"
-              text="Post roles, nominate candidates and run onboarding."
+              title="Company recruiter"
+              text="Post roles, nominate candidates and run onboarding for your company."
               disabled={busy}
               onSelect={() => setRole("hr")}
             />
+            <Choice
+              name="role"
+              checked={role === "freelance"}
+              title="Freelance recruiter"
+              text="Build a private talent pool, submit consenting candidates and earn recruitment bonuses."
+              disabled={busy}
+              onSelect={() => setRole("freelance")}
+            />
+            <Choice
+              name="role"
+              checked={role === "client"}
+              title="Client"
+              text="Post a project, compare company proposals and award the work."
+              disabled={busy}
+              onSelect={() => setRole("client")}
+            />
           </div>
         </fieldset>
+
+        {role === "client" && (
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-medium">Client type</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Choice
+                name="client-type"
+                checked={clientType === "individual"}
+                title="Individual"
+                text="You are hiring for yourself."
+                disabled={busy}
+                onSelect={() => setClientType("individual")}
+              />
+              <Choice
+                name="client-type"
+                checked={clientType === "business"}
+                title="Business"
+                text="You are hiring for a registered business."
+                disabled={busy}
+                onSelect={() => setClientType("business")}
+              />
+            </div>
+          </fieldset>
+        )}
 
         <TextField label="Full name" autoComplete="name" maxLength={80} {...fieldProps("full_name")} />
         <TextField label="Email" type="email" autoComplete="email" {...fieldProps("email")} />
@@ -200,6 +242,10 @@ function Register() {
           hint="At least 8 characters."
           {...fieldProps("password")}
         />
+
+        {role === "client" && clientType === "business" && (
+          <TextField label="Business name" maxLength={120} autoComplete="organization" {...fieldProps("company_name")} />
+        )}
 
         {role === "hr" && (
           <fieldset className="space-y-2">

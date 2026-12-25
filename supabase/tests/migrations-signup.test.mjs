@@ -34,6 +34,7 @@ describe('migrations and signup trigger', { skip: SKIP }, () => {
     assert.deepEqual(files, [
       '0001_init.sql', '0002_user_state.sql', '0003_hiring_schema.sql', '0004_hiring_rls.sql', '0005_hiring_rpc.sql',
       '0006_marketplace_schema.sql', '0007_marketplace_rls.sql', '0008_marketplace_rpc.sql', '0009_marketplace_storage.sql',
+      '0010_resume_vault.sql',
     ]);
     const { rows } = await db.query(
       "select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'",

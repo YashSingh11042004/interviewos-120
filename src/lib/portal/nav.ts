@@ -15,6 +15,7 @@ export const PORTAL_NAV: Record<Role, PortalNavItem[]> = {
     { href: "/portal/hr/company", label: "Company" },
     { href: "/portal/hr/openings", label: "Openings" },
     { href: "/portal/hr/talent", label: "Talent pool" },
+    { href: "/portal/hr/vault", label: "Resume Vault" },
     { href: "/portal/hr/incentives", label: "Referral bonus" },
     { href: "/portal/hr/onboarding", label: "Onboarding" },
     { href: "/portal/hr/requirements", label: "Requirements" },
